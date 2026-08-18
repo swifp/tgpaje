@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🐇 Милые кролики</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: #fff0f5;
+            font-family: 'Segoe UI', 'Comic Sans MS', cursive, sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            touch-action: none;
+        }
+        /* Верх */
+        .top-zone {
+            width: 100%;
+            height: 100px;
+            background: #ffd1dc;
+            border-bottom: 3px solid #ffb3c6;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .rabbit-track {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .rabbit {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: run 6s linear infinite alternate;
+            white-space: nowrap;
+            filter: drop-shadow(0 4px 8px rgba(180,70,100,0.3));
+        }
+        .rabbit svg {
+            display: block;
+            width: 52px;
+            height: 52px;
+            animation: earWiggle 0.6s ease-in-out infinite alternate;
+        }
+        @keyframes earWiggle {
+            0% { transform: rotate(-3deg) scale(1); }
+            100% { transform: rotate(3deg) scale(1.02); }
+        }
+        .rabbit:nth-child(1) { animation-duration: 5.5s; left: 0; }
+        .rabbit:nth-child(2) { animation-duration: 7.2s; left: 18%; animation-delay: 0.5s; }
+        .rabbit:nth-child(3) { animation-duration: 4.8s; left: 42%; animation-delay: 1.2s; }
+        .rabbit:nth-child(4) { animation-duration: 8.0s; left: 68%; animation-delay: 0.2s; }
+        @keyframes run {
+            0% { transform: translateY(-50%) translateX(0) scaleX(1); }
+            49% { transform: translateY(-50%) translateX(calc(100vw - 70px)) scaleX(1); }
+            50% { transform: translateY(-50%) translateX(calc(100vw - 70px)) scaleX(-1); }
+            99% { transform: translateY(-50%) translateX(0) scaleX(-1); }
+            100% { transform: translateY(-50%) translateX(0) scaleX(1); }
+        }
+        /* Боковые лапки */
+        .side-paw {
+            position: absolute;
+            font-size: 38px;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 10px #ff99aa);
+            pointer-events: none;
+        }
+        .side-paw.left { left: 8px; top: 50%; transform: translateY(-50%) rotate(-20deg); }
+        .side-paw.right { right: 8px; top: 50%; transform: translateY(-50%) rotate(20deg); }
+
+        /* Середина */
+        .middle-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 10px;
+            position: relative;
+        }
+        .center-paws {
+            font-size: 50px;
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 4px 14px #ffb0c0);
+            animation: float 2.2s ease-in-out infinite alternate;
+        }
+        @keyframes float {
+            0% { transform: translateY(0) rotate(-2deg); }
+            100% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .paw-button {
+            background: #ffb7c5;
+            border: none;
+            border-radius: 120px;
+            padding: 20px 40px;
+            font-size: 42px;
+            box-shadow: 0 8px 0 #d48a9a, 0 12px 30px rgba(255,100,130,0.3);
+            cursor: pointer;
+            transition: all 0.05s linear;
+            touch-action: manipulation;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin: 10px 0;
+        }
+        .paw-button:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #d48a9a, 0 8px 20px rgba(255,100,130,0.4);
+        }
+        .paw-button span {
+            font-size: 28px;
+            color: #6b3f4a;
+        }
+        .coin-counter {
+            background: #ffe2eb;
+            border-radius: 60px;
+            padding: 12px 30px;
+            font-size: 34px;
+            font-weight: bold;
+            color: #a05f72;
+            box-shadow: inset 0 -3px 0 #dba7b7, 0 6px 18px rgba(255,150,180,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .coin-icon { font-size: 42px; }
+        .extra-cute {
+            font-size: 28px;
+            margin-left: 6px;
+            animation: sparkle 1.8s infinite alternate;
+        }
+        @keyframes sparkle {
+            0% { opacity: 0.5; transform: scale(0.85) rotate(-5deg); }
+            100% { opacity: 1; transform: scale(1.2) rotate(5deg); }
+        }
+        /* Низ */
+        .bottom-zone {
+            width: 100%;
+            height: 100px;
+            background: #ffd1dc;
+            border-top: 3px solid #ffb3c6;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .bottom-zone .rabbit svg { width: 50px; height: 50px; }
+        .bottom-zone .rabbit:nth-child(1) { animation-duration: 6.2s; left: 0; }
+        .bottom-zone .rabbit:nth-child(2) { animation-duration: 5.0s; left: 28%; animation-delay: 0.7s; }
+        .bottom-zone .rabbit:nth-child(3) { animation-duration: 7.8s; left: 55%; animation-delay: 0.3s; }
+
+        /* Летающие сердечки */
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            font-size: 16px;
+            opacity: 0.7;
+            animation: flyHeart 6s linear infinite;
+            z-index: 999;
+            text-shadow: 0 0 12px rgba(255,80,120,0.5);
+            will-change: transform;
+        }
+        @keyframes flyHeart {
+            0% { transform: translate(0,0) scale(0.6) rotate(0deg); opacity: 0.2; }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.9; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(720deg); opacity: 0.1; }
+        }
+        .extra-row {
+            margin-top: 14px;
+            font-size: 26px;
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: #ffdde6;
+            padding: 10px 20px;
+            border-radius: 80px;
+            box-shadow: inset 0 -2px 0 #f0b8c8;
+        }
+        @media (min-width: 800px) {
+            .paw-button { padding: 30px 60px; font-size: 56px; }
+            .coin-counter { font-size: 42px; padding: 16px 44px; }
+            .rabbit svg { width: 64px; height: 64px; }
+            .floating-heart { font-size: 20px; }
+        }
+        .coin-counter * {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ВЕРХ -->
+    <div class="top-zone">
+        <div class="rabbit-track">
+            <!-- Реалистичные кролики (SVG) -->
+            <div class="rabbit"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="30" ry="25" fill="#f7d9d9" stroke="#dba7a7" stroke-width="2"/><circle cx="40" cy="48" r="4" fill="#ff9999"/><circle cx="60" cy="48" r="4" fill="#ff9999"/><ellipse cx="50" cy="58" rx="6" ry="4" fill="#ffb3b3"/><ellipse cx="30" cy="30" rx="8" ry="18" fill="#f7d9d9" stroke="#dba7a7" stroke-width="2" transform="rotate(-20,30,30)"/><ellipse cx="70" cy="30" rx="8" ry="18" fill="#f7d9d9" stroke="#dba7a7" stroke-width="2" transform="rotate(20,70,30)"/><ellipse cx="30" cy="22" rx="4" ry="10" fill="#ffb3b3" transform="rotate(-20,30,22)"/><ellipse cx="70" cy="22" rx="4" ry="10" fill="#ffb3b3" transform="rotate(20,70,22)"/><circle cx="35" cy="75" r="6" fill="#f7d9d9" stroke="#dba7a7" stroke-width="1.5"/><circle cx="65" cy="75" r="6" fill="#f7d9d9" stroke="#dba7a7" stroke-width="1.5"/><circle cx="50" cy="85" r="5" fill="#fff" stroke="#dba7a7" stroke-width="1.5"/></svg></div>
+            <div class="rabbit"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="30" ry="25" fill="#f5d0d0" stroke="#dba7a7" stroke-width="2"/><circle cx="40" cy="48" r="4" fill="#ff8888"/><circle cx="60" cy="48" r="4" fill="#ff8888"/><ellipse cx="50" cy="58" rx="6" ry="4" fill="#ffaaaa"/><ellipse cx="30" cy="30" rx="8" ry="18" fill="#f5d0d0" stroke="#dba7a7" stroke-width="2" transform="rotate(-15,30,30)"/><ellipse cx="70" cy="30" rx="8" ry="18" fill="#f5d0d0" stroke="#dba7a7" stroke-width="2" transform="rotate(15,70,30)"/><ellipse cx="30" cy="22" rx="4" ry="10" fill="#ffaaaa" transform="rotate(-15,30,22)"/><ellipse cx="70" cy="22" rx="4" ry="10" fill="#ffaaaa" transform="rotate(15,70,22)"/><circle cx="35" cy="75" r="6" fill="#f5d0d0" stroke="#dba7a7" stroke-width="1.5"/><circle cx="65" cy="75" r="6" fill="#f5d0d0" stroke="#dba7a7" stroke-width="1.5"/><circle cx="50" cy="85" r="5" fill="#fff" stroke="#dba7a7" stroke-width="1.5"/></svg></div>
+            <div class="rabbit"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="30" ry="25" fill="#fce4e4" stroke="#dba7a7" stroke-width="2"/><circle cx="40" cy="48" r="4" fill="#ff9999"/><circle cx="60" cy="48" r="4" fill="#ff9999"/><ellipse cx="50" cy="58" rx="6" ry="4" fill="#ffb3b3"/><ellipse cx="30" cy="30" rx="8" ry="18" fill="#fce4e4" stroke="#dba7a7" stroke-width="2" transform="rotate(-25,30,30)"/><ellipse cx="70" cy="30" rx="8" ry="18" fill="#fce4e4" stroke="#dba7a7" stroke-width="2" transform="rotate(25,70,30)"/><ellipse cx="30" cy="22" rx="4" ry="10" fill="#ffb3b3" transform="rotate(-25,30,22)"/><ellipse cx="70" cy="22" rx="4" ry="10" fill="#ffb3b3" transform="rotate(25,70,22)"/><circle cx="35" cy="75" r="6" fill="#fce4e4" stroke="#dba7a7" stroke-width="1.5"/><circle cx="65" cy="75" r="6" fill="#fce4e4" stroke="#dba7a7" stroke-width="1.5"/><circle cx="50" cy="85" r="5" fill="#fff" stroke="#dba7a7" stroke-width="1.5"/></svg></div>
+            <div class="rabbit"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="30" ry="25" fill="#f2d0d0" stroke="#dba7a7" stroke-width="2"/><circle cx="40" cy="48" r="4" fill="#ff7777"/><circle cx="60" cy="48" r="4" fill="#ff7777"/><ellipse cx="50" cy="58" rx="6" ry="4" fill="#ffaaaa"/><ellipse cx="30" cy="30" rx="8" ry="18" fill="#f2d0d0" stroke="#dba7a7" stroke-width="2" transform="rotate(-18,30,30)"/><ellipse cx="70" cy="30" rx="8" ry="18" fill="#f2d0d0" stroke="#dba7a7" stroke-width="2" transform="rotate(18,70,30)"/><ellipse cx="30" cy="22" rx="4" ry="10" fill="#ffaaaa" transform="rotate(-18,30,22)"/><ellipse cx="70" cy="22" rx="4" ry="10" fill="#ffaaaa" transform="rotate(18,70,22)"/><circle cx="35" cy="75" r="6" fill="#f2d0d0" stroke="#dba7a7" stroke-width="1.5"/><circle cx="65" cy="75" r="6" fill="#f2d0d0" stroke="#dba7a7" stroke-width="1.5"/><circle cx="50" cy="85" r="5" fill="#fff" stroke="#dba7a7" stroke-width="1.5"/></svg></div>
+        </div>
+        <div class="side-paw left">🐾</div>
+        <div class="side-paw right">🐾</div>
+    </div>
+
+    <!-- СЕРЕДИНА -->
+    <div class="middle-zone">
+        <div class="center-paws">
+            <span>🐾</span>
+            <span>🌸</span>
+            <span>🐾</span>
+        </div>
+        <button class="paw-button" id="clickPaw">
+            🐾 <span>нажми меня</span> 🐾
+        </button>
+        <div class="coin-counter">
+            <span class="coin-icon">🪙</span>
+            <span id="coinDisplay" style="border:none;outline:none;box-shadow:none;">0</span>
+            <span class="extra-cute">✨</span>
+            <span class="extra-cute">🍭</span>
+            <span class="extra-cute">🎀</span>
+        </div>
+        <div class="extra-row">
+            <span>🌈</span>
+            <span>🦄</span>
+            <span>🌸</span>
+            <span>🍰</span>
+            <span>🧁</span>
+            <span>💖</span>
+        </div>
+    </div>
+
+    <!-- НИЗ -->
+    <div class="bottom-zone">
+        <div class="rabbit-track">
+            <div class="rabbit"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="30" ry="25" fill="#f7d9d9" stroke="#dba7a7" stroke-width="2"/><circle cx="40" cy="48" r="4" fill="#ff9999"/><circle cx="60" cy="48" r="4" fill="#ff9999"/><ellipse cx="50" cy="58" rx="6" ry="4" fill="#ffb3b3"/><ellipse cx="30" cy="30" rx="8" ry="18" fill="#f7d9d9" stroke="#dba7a7" stroke-width="2" transform="rotate(-20,30,30)"/><ellipse cx="70" cy="30" rx="8" ry="18" fill="#f7d9d9" stroke="#dba7a7" stroke-width="2" transform="rotate(20,70,30)"/><ellipse cx="30" cy="22" rx="4" ry="10" fill="#ffb3b3" transform="rotate(-20,30,22)"/><ellipse cx="70" cy="22" rx="4" ry="10" fill="#ffb3b3" transform="rotate(20,70,22)"/><circle cx="35" cy="75" r="6" fill="#f7d9d9" stroke="#dba7a7" stroke-width="1.5"/><circle cx="65" cy="75" r="6" fill="#f7d9d9" stroke="#dba7a7" stroke-width="1.5"/><circle cx="50" cy="85" r="5" fill="#fff" stroke="#dba7a7" stroke-width="1.5"/></svg></div>
+            <div class="rabbit"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="30" ry="25" fill="#f5d0d0" stroke="#dba7a7" stroke-width="2"/><circle cx="40" cy="48" r="4" fill="#ff8888"/><circle cx="60" cy="48" r="4" fill="#ff8888"/><ellipse cx="50" cy="58" rx="6" ry="4" fill="#ffaaaa"/><ellipse cx="30" cy="30" rx="8" ry="18" fill="#f5d0d0" stroke="#dba7a7" stroke-width="2" transform="rotate(-15,30,30)"/><ellipse cx="70" cy="30" rx="8" ry="18" fill="#f5d0d0" stroke="#dba7a7" stroke-width="2" transform="rotate(15,70,30)"/><ellipse cx="30" cy="22" rx="4" ry="10" fill="#ffaaaa" transform="rotate(-15,30,22)"/><ellipse cx="70" cy="22" rx="4" ry="10" fill="#ffaaaa" transform="rotate(15,70,22)"/><circle cx="35" cy="75" r="6" fill="#f5d0d0" stroke="#dba7a7" stroke-width="1.5"/><circle cx="65" cy="75" r="6" fill="#f5d0d0" stroke="#dba7a7" stroke-width="1.5"/><circle cx="50" cy="85" r="5" fill="#fff" stroke="#dba7a7" stroke-width="1.5"/></svg></div>
+            <div class="rabbit"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="30" ry="25" fill="#fce4e4" stroke="#dba7a7" stroke-width="2"/><circle cx="40" cy="48" r="4" fill="#ff9999"/><circle cx="60" cy="48" r="4" fill="#ff9999"/><ellipse cx="50" cy="58" rx="6" ry="4" fill="#ffb3b3"/><ellipse cx="30" cy="30" rx="8" ry="18" fill="#fce4e4" stroke="#dba7a7" stroke-width="2" transform="rotate(-25,30,30)"/><ellipse cx="70" cy="30" rx="8" ry="18" fill="#fce4e4" stroke="#dba7a7" stroke-width="2" transform="rotate(25,70,30)"/><ellipse cx="30" cy="22" rx="4" ry="10" fill="#ffb3b3" transform="rotate(-25,30,22)"/><ellipse cx="70" cy="22" rx="4" ry="10" fill="#ffb3b3" transform="rotate(25,70,22)"/><circle cx="35" cy="75" r="6" fill="#fce4e4" stroke="#dba7a7" stroke-width="1.5"/><circle cx="65" cy="75" r="6" fill="#fce4e4" stroke="#dba7a7" stroke-width="1.5"/><circle cx="50" cy="85" r="5" fill="#fff" stroke="#dba7a7" stroke-width="1.5"/></svg></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            let coins = 0;
+            const coinDisplay = document.getElementById('coinDisplay');
+            const pawButton = document.getElementById('clickPaw');
+
+            function createFloatingHeart() {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                const emojis = ['❤️','💕','💗','♥️','🩷'];
+                heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                const size = 14 + Math.random() * 18;
+                heart.style.fontSize = size + 'px';
+                heart.style.left = Math.random() * 95 + '%';
+                heart.style.top = Math.random() * 95 + '%';
+                const tx = (Math.random() - 0.5) * 400;
+                const ty = (Math.random() - 0.5) * 400 - 100;
+                heart.style.setProperty('--tx', tx + 'px');
+                heart.style.setProperty('--ty', ty + 'px');
+                heart.style.animationDuration = (5 + Math.random() * 7) + 's';
+                heart.style.animationDelay = (Math.random() * 2) + 's';
+                heart.style.opacity = 0.3 + Math.random() * 0.5;
+                document.body.appendChild(heart);
+                setTimeout(() => { if (heart.parentNode) heart.remove(); }, 12000);
+            }
+
+            for (let i = 0; i < 30; i++) {
+                setTimeout(createFloatingHeart, i * 150);
+            }
+            setInterval(createFloatingHeart, 1800);
+
+            function handlePawClick(e) {
+                coins += 10;
+                coinDisplay.textContent = coins;
+
+                const popup = document.createElement('div');
+                popup.textContent = '+10 🪙';
+                popup.style.position = 'fixed';
+                const cx = (e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX) || window.innerWidth/2);
+                const cy = (e.clientY || (e.touches && e.touches[0] && e.touches[0].clientY) || window.innerHeight/2);
+                popup.style.left = (cx - 20) + 'px';
+                popup.style.top = (cy - 20) + 'px';
+                popup.style.fontSize = '36px';
+                popup.style.fontWeight = 'bold';
+                popup.style.color = '#ff6f8f';
+                popup.style.pointerEvents = 'none';
+                popup.style.transition = 'all 0.9s ease-out';
+                popup.style.opacity = '1';
+                popup.style.zIndex = '9999';
+                document.body.appendChild(popup);
+                requestAnimationFrame(() => {
+                    popup.style.transform = 'translateY(-130px) scale(1.6)';
+                    popup.style.opacity = '0';
+                });
+                setTimeout(() => { if (popup.parentNode) popup.remove(); }, 1000);
+
+                setTimeout(createFloatingHeart, 50);
+                setTimeout(createFloatingHeart, 200);
+            }
+
+            pawButton.addEventListener('click', handlePawClick);
+            pawButton.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                handlePawClick(e);
+            }, { passive: false });
+
+            document.addEventListener('touchmove', function(e) {
+                if (e.target.closest('.top-zone') || e.target.closest('.bottom-zone') || e.target.closest('.middle-zone')) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            document.addEventListener('selectstart', function(e) { e.preventDefault(); });
+        })();
+    </script>
+
+</body>
+</html>
