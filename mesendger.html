@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>SWILL Messenger</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0b0b0e;
+            color: #e4e4e7;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #app {
+            max-width: 480px;
+            width: 100%;
+            height: 100%;
+            max-height: 850px;
+            background: #131317;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .header {
+            background: #1c1c23;
+            padding: 14px 18px 10px;
+            border-bottom: 1px solid #2a2a33;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-actions { display: flex; gap: 8px; }
+        .header-actions button {
+            background: none;
+            border: none;
+            color: #a1a1aa;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 8px;
+            transition: 0.2s;
+            touch-action: manipulation;
+        }
+        .header-actions button:hover { color: #fff; }
+        .header-actions button:active { background: #2a2a33; }
+        .header-actions .exit-btn { color: #f87171; }
+        .header-actions .exit-btn:hover { color: #ef4444; }
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 8px 12px 0;
+        }
+        .status-bar {
+            font-size: 12px;
+            color: #6b6b7a;
+            text-align: center;
+            padding: 4px 0 8px;
+            border-bottom: 1px solid #202028;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .members-area {
+            background: #1a1a21;
+            border-radius: 12px;
+            padding: 8px 10px;
+            margin: 6px 0 8px;
+            flex-shrink: 0;
+            max-height: 70px;
+            overflow-y: auto;
+        }
+        .members-area .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #6b6b7a;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+        .member-chip {
+            display: inline-block;
+            background: #282833;
+            padding: 3px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            margin: 2px 3px 2px 0;
+            color: #c4c4d0;
+        }
+        .member-chip.me { border: 1px solid #8b5cf6; color: #a78bfa; }
+        .search-box {
+            background: #1a1a21;
+            border-radius: 10px;
+            padding: 4px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            margin-bottom: 6px;
+            border: 1px solid #282833;
+        }
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: #e4e4e7;
+            font-size: 13px;
+            flex: 1;
+            padding: 6px 0;
+            outline: none;
+        }
+        .search-box input::placeholder { color: #5a5a6a; }
+        .search-box span { color: #6b6b7a; font-size: 16px; }
+        #chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px 0 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+        #chat::-webkit-scrollbar { width: 3px; }
+        #chat::-webkit-scrollbar-track { background: transparent; }
+        #chat::-webkit-scrollbar-thumb { background: #3b3b4a; border-radius: 10px; }
+        .msg {
+            max-width: 85%;
+            padding: 7px 12px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            animation: fadeIn 0.15s ease;
+        }
+        .msg.own {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .msg.other {
+            align-self: flex-start;
+            background: #24242e;
+            color: #e4e4e7;
+            border-bottom-left-radius: 4px;
+        }
+        .msg .sender {
+            font-size: 10px;
+            font-weight: 600;
+            color: #8b8b9e;
+            margin-bottom: 1px;
+        }
+        .msg.own .sender { color: #a5b4fc; }
+        .msg img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 3px;
+            display: block;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .msg video {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 3px;
+            display: block;
+        }
+        .msg audio {
+            width: 100%;
+            max-width: 200px;
+            margin-top: 3px;
+            display: block;
+            border-radius: 8px;
+        }
+        .msg .file-link {
+            display: inline-block;
+            margin-top: 3px;
+            padding: 6px 14px;
+            background: #32324a;
+            border-radius: 18px;
+            color: #93bbfc;
+            text-decoration: none;
+            font-size: 12px;
+            word-break: break-all;
+            touch-action: manipulation;
+        }
+        .msg .file-link:active { background: #3a3a5a; }
+        .msg .file-name {
+            font-size: 11px;
+            color: #8a8a9e;
+            margin-top: 2px;
+        }
+        .msg .progress-text {
+            font-size: 12px;
+            color: #a5b4fc;
+            margin-top: 2px;
+            font-weight: 500;
+        }
+        .msg.other .progress-text { color: #8a8a9e; }
+        .msg .file-size {
+            font-size: 10px;
+            color: #6b6b7e;
+            margin-left: 6px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .input-area {
+            background: #1c1c23;
+            border-top: 1px solid #2a2a33;
+            padding: 8px 12px 12px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .input-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .input-row input {
+            flex: 1;
+            background: #25252f;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 14px;
+            color: #e4e4e7;
+            font-size: 14px;
+            outline: none;
+            min-height: 40px;
+        }
+        .input-row input::placeholder { color: #5a5a6a; }
+        .input-row button {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #fff;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+            touch-action: manipulation;
+        }
+        .input-row button:active { transform: scale(0.92); }
+        .input-row button.record { background: #dc3545; }
+        .input-row button.record.recording {
+            background: #f59e0b;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .media-buttons {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .media-buttons button {
+            background: #25252f;
+            border: none;
+            border-radius: 16px;
+            padding: 5px 12px;
+            color: #a1a1aa;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            touch-action: manipulation;
+            min-height: 32px;
+        }
+        .media-buttons button:active { background: #35354a; }
+        .media-buttons input { display: none; }
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-box {
+            background: #1c1c23;
+            border-radius: 24px;
+            padding: 28px 22px;
+            max-width: 320px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        .modal-box h2 { font-size: 20px; margin-bottom: 4px; }
+        .modal-box p { color: #8a8a9a; font-size: 13px; margin-bottom: 16px; }
+        .modal-box input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px solid #333;
+            background: #0f0f14;
+            color: #fff;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+        }
+        .modal-box input:focus { border-color: #7c3aed; }
+        .modal-box button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .modal-box button:active { transform: scale(0.97); }
+        .modal-box .or { color: #6b6b7a; font-size: 12px; margin: 10px 0; }
+        .modal-box .join-link {
+            color: #8b5cf6;
+            cursor: pointer;
+            text-decoration: underline;
+            touch-action: manipulation;
+        }
+        .modal-box .join-link:active { color: #a78bfa; }
+        .hidden { display: none !important; }
+        .room-code-big {
+            font-size: 36px;
+            font-weight: 800;
+            color: #8b5cf6;
+            letter-spacing: 6px;
+            background: #1a1a24;
+            padding: 8px 16px;
+            border-radius: 14px;
+            border: 2px solid #8b5cf6;
+            text-align: center;
+            margin: 4px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .code-hint {
+            font-size: 11px;
+            color: #6b6b7e;
+            text-align: center;
+        }
+        .system-msg {
+            text-align: center;
+            color: #6b6b7a;
+            font-size: 12px;
+            padding: 3px 0;
+        }
+        @media (max-width: 420px) {
+            #app { border-radius: 0; max-height: 100vh; }
+            .header { padding: 10px 14px 8px; }
+            .header h1 { font-size: 16px; }
+            .main { padding: 4px 8px 0; }
+            .msg { font-size: 13px; padding: 6px 10px; }
+            .input-row input { font-size: 13px; padding: 8px 12px; }
+            .input-row button { width: 40px; height: 40px; font-size: 18px; }
+            .room-code-big { font-size: 30px; padding: 6px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- МОДАЛКА ВХОДА -->
+    <div id="entryModal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>👋 Добро пожаловать</h2>
+            <p>Введите никнейм, чтобы войти в чат</p>
+            <input id="nicknameInput" placeholder="Ваш никнейм..." maxlength="20" />
+            <button onclick="enterChat()">🚀 Создать комнату</button>
+            <div class="or">— или —</div>
+            <div>
+                <span class="join-link" onclick="showJoinInput()">🔑 Войти по коду</span>
+            </div>
+            <div id="joinInputArea" class="hidden" style="margin-top:10px;">
+                <input id="roomCodeInput" placeholder="Введите 4-значный код..." maxlength="4" inputmode="numeric" />
+                <button onclick="joinByCode()" style="background:#28a745;">✅ Подключиться</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ХЕДЕР -->
+    <div class="header">
+        <h1>💬 SWILL</h1>
+        <div class="header-actions">
+            <button onclick="copyRoomCode()" title="Код комнаты">📋</button>
+            <button onclick="exitChat()" class="exit-btn" title="Выйти">🚪</button>
+        </div>
+    </div>
+
+    <!-- ОСНОВНАЯ ОБЛАСТЬ -->
+    <div class="main">
+        <div class="status-bar">
+            <span id="statusText">⚪ Ожидание...</span>
+            <span id="roomIdDisplay" style="font-size:11px; color:#6b6b7a;"></span>
+        </div>
+
+        <div id="codeDisplayArea" style="display:none;">
+            <div class="room-code-big" id="roomCodeBig">----</div>
+            <div class="code-hint">📌 Отправьте этот код собеседнику</div>
+        </div>
+
+        <div class="members-area" id="membersArea">
+            <div class="label">👥 Участники</div>
+            <div id="membersList"><span style="color:#5a5a6a; font-size:12px;">Нет подключённых</span></div>
+        </div>
+
+        <div class="search-box">
+            <span>🔍</span>
+            <input id="searchInput" placeholder="Поиск по никнейму..." oninput="filterMembers()" />
+        </div>
+
+        <div id="chat"></div>
+
+        <div class="input-area">
+            <div class="input-row">
+                <input id="msgInput" placeholder="Сообщение..." />
+                <button id="recordBtn" class="record" onclick="toggleRecording()">🎤</button>
+                <button onclick="sendText()">➤</button>
+            </div>
+            <div class="media-buttons">
+                <button onclick="document.getElementById('imageInput').click()">🖼 Фото</button>
+                <button onclick="document.getElementById('videoInput').click()">🎥 Видео</button>
+                <button onclick="document.getElementById('fileInput').click()">📎 Файл</button>
+                <input type="file" id="imageInput" accept="image/*" onchange="sendFile(this, 'image')" />
+                <input type="file" id="videoInput" accept="video/*" onchange="sendFile(this, 'video')" />
+                <input type="file" id="fileInput" onchange="sendFile(this, 'file')" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+    // ================================================================
+    //  ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+    // ================================================================
+    let peer, conn;
+    let channelReady = false;
+    let myRoomId = '';
+    let myNickname = '';
+    let members = [];
+    let isRecording = false;
+    let mediaRecorder, audioChunks = [];
+    let isInChat = false;
+    let chatHistory = [];
+    let roomCode = '';
+    let fileChunks = {};
+    let progressMessages = {};
+    let progressIntervals = {};
+
+    const STORAGE_KEY = 'swill_chat_history';
+    const CHUNK_SIZE = 16384;
+
+    // ================================================================
+    //  НАСТРОЙКА ПИРА (TURN/STUN для работы через интернет)
+    // ================================================================
+    function getPeerOptions() {
+        return {
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    {
+                        urls: 'turn:openrelay.metered.ca:80',
+                        username: 'openrelayproject',
+                        credential: 'openrelayproject'
+                    },
+                    {
+                        urls: 'turn:openrelay.metered.ca:443',
+                        username: 'openrelayproject',
+                        credential: 'openrelayproject'
+                    }
+                ]
+            }
+        };
+    }
+
+    // ================================================================
+    //  ГЕНЕРАЦИЯ КОДА
+    // ================================================================
+    function generateRoomCode() {
+        return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    // ================================================================
+    //  ИСТОРИЯ
+    // ================================================================
+    function loadHistory() {
+        const saved = localStorage.getItem(STORAGE_KEY + '_' + myNickname);
+        if (saved) {
+            try {
+                chatHistory = JSON.parse(saved);
+                renderChatHistory();
+            } catch(e) { chatHistory = []; }
+        }
+    }
+
+    function saveHistory() {
+        if (myNickname) {
+            localStorage.setItem(STORAGE_KEY + '_' + myNickname, JSON.stringify(chatHistory));
+        }
+    }
+
+    // ================================================================
+    //  ВХОД
+    // ================================================================
+    function enterChat() {
+        const input = document.getElementById('nicknameInput');
+        const name = input.value.trim();
+        if (!name) { input.style.borderColor = '#f87171'; return; }
+        myNickname = name;
+        document.getElementById('entryModal').classList.add('hidden');
+        isInChat = true;
+        loadHistory();
+        createRoom();
+    }
+
+    function showJoinInput() {
+        document.getElementById('joinInputArea').classList.toggle('hidden');
+    }
+
+    function joinByCode() {
+        const code = document.getElementById('roomCodeInput').value.trim();
+        if (!code || code.length !== 4) { alert('Введите 4-значный код'); return; }
+        const name = document.getElementById('nicknameInput').value.trim();
+        if (!name) return alert('Введите никнейм');
+        myNickname = name;
+        document.getElementById('entryModal').classList.add('hidden');
+        isInChat = true;
+        loadHistory();
+        connectToRoom(code);
+    }
+
+    // ================================================================
+    //  СОЗДАНИЕ КОМНАТЫ
+    // ================================================================
+    function createRoom() {
+        if (peer) peer.destroy();
+        roomCode = generateRoomCode();
+        document.getElementById('codeDisplayArea').style.display = 'block';
+        document.getElementById('roomCodeBig').textContent = roomCode;
+        document.getElementById('roomIdDisplay').textContent = '📌 Код: ' + roomCode;
+
+        const options = getPeerOptions();
+        peer = new Peer(roomCode, options);
+        peer.on('open', id => {
+            myRoomId = id;
+            status('Ожидаем участников...');
+            addSystemMessage('📡 Комната создана. Код: ' + roomCode);
+            members = [{ id: id, nickname: myNickname }];
+            updateMembersList();
+            broadcastMembers();
+        });
+
+        peer.on('connection', incoming => {
+            conn = incoming;
+            conn.send({ type: 'request_nickname' });
+            conn.on('data', data => handleData(data, conn));
+            conn.on('open', () => {
+                status('✅ Подключено');
+                addSystemMessage('🔗 Новый участник подключился');
+            });
+            conn.on('close', () => {
+                members = members.filter(m => m.id !== conn.peer);
+                updateMembersList();
+                broadcastMembers();
+                status('❌ Отключился');
+            });
+        });
+
+        peer.on('error', err => {
+            if (err.type === 'unavailable-id') {
+                roomCode = generateRoomCode();
+                document.getElementById('roomCodeBig').textContent = roomCode;
+                document.getElementById('roomIdDisplay').textContent = '📌 Код: ' + roomCode;
+                peer.destroy();
+                createRoom();
+            }
+        });
+    }
+
+    // ================================================================
+    //  ПОДКЛЮЧЕНИЕ ПО КОДУ
+    // ================================================================
+    function connectToRoom(code) {
+        if (peer) peer.destroy();
+        const options = getPeerOptions();
+        peer = new Peer(options);
+        peer.on('open', () => {
+            conn = peer.connect(code);
+            conn.on('open', () => {
+                conn.send({ type: 'nickname', nickname: myNickname, id: peer.id });
+                channelReady = true;
+                status('✅ Подключено');
+                addSystemMessage('🔗 Вы вошли в комнату ' + code);
+                members = [{ id: peer.id, nickname: myNickname }];
+                updateMembersList();
+                document.getElementById('roomIdDisplay').textContent = '📌 Код: ' + code;
+            });
+            conn.on('data', data => handleData(data, conn));
+            conn.on('close', () => {
+                channelReady = false;
+                status('❌ Соединение разорвано');
+                alert('Соединение потеряно.');
+            });
+        });
+        peer.on('error', () => alert('Не удалось подключиться. Проверьте код.'));
+    }
+
+    // ================================================================
+    //  ОБРАБОТКА ДАННЫХ
+    // ================================================================
+    function handleData(data, connection) {
+        if (data.type === 'request_nickname') {
+            connection.send({ type: 'nickname', nickname: myNickname, id: peer.id });
+            return;
+        }
+        if (data.type === 'nickname') {
+            const exists = members.find(m => m.id === data.id);
+            if (!exists) {
+                members.push({ id: data.id, nickname: data.nickname });
+                updateMembersList();
+                broadcastMembers();
+                addSystemMessage(`👤 ${data.nickname} присоединился`);
+            }
+            return;
+        }
+        if (data.type === 'members') {
+            members = data.list;
+            updateMembersList();
+            return;
+        }
+        if (data.type === 'text') {
+            const sender = members.find(m => m.id === data.senderId);
+            const name = sender ? sender.nickname : 'Неизвестный';
+            addTextMessage(`${name}: ${data.content}`, 'other');
+            return;
+        }
+        // === ФАЙЛЫ (ЧАНКИ) ===
+        if (data.type === 'file_start') {
+            fileChunks[data.fileId] = {
+                chunks: [],
+                total: data.total,
+                name: data.name,
+                mime: data.mime,
+                senderId: data.senderId,
+                received: 0,
+                size: data.size || 0
+            };
+            const sender = members.find(m => m.id === data.senderId);
+            const senderName = sender ? sender.nickname : 'Неизвестный';
+            // Показываем прогресс у получателя
+            const progressMsg = {
+                type: 'media_progress',
+                fileId: data.fileId,
+                sender: senderName,
+                senderId: data.senderId,
+                name: data.name,
+                mime: data.mime,
+                progress: 0,
+                total: data.total,
+                isOwn: false,
+                size: data.size || 0
+            };
+            chatHistory.push(progressMsg);
+            progressMessages[data.fileId] = chatHistory.length - 1;
+            saveHistory();
+            renderChatHistory();
+            return;
+        }
+        if (data.type === 'file_chunk') {
+            const fileData = fileChunks[data.fileId];
+            if (!fileData) return;
+            fileData.chunks[data.index] = new Uint8Array(data.data);
+            fileData.received++;
+            const pct = Math.round((fileData.received / fileData.total) * 100);
+            if (progressMessages[data.fileId] !== undefined) {
+                const idx = progressMessages[data.fileId];
+                if (chatHistory[idx] && chatHistory[idx].type === 'media_progress') {
+                    chatHistory[idx].progress = pct;
+                    saveHistory();
+                    renderChatHistory();
+                }
+            }
+            if (fileData.received === fileData.total) {
+                const idx = progressMessages[data.fileId];
+                if (idx !== undefined && chatHistory[idx]) {
+                    chatHistory.splice(idx, 1);
+                }
+                delete progressMessages[data.fileId];
+                assembleFile(data.fileId);
+                saveHistory();
+                renderChatHistory();
+            }
+            return;
+        }
+    }
+
+    // ================================================================
+    //  СБОРКА ФАЙЛА
+    // ================================================================
+    function assembleFile(fileId) {
+        const fileData = fileChunks[fileId];
+        if (!fileData) return;
+        const totalLength = fileData.chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+        const merged = new Uint8Array(totalLength);
+        let offset = 0;
+        for (const chunk of fileData.chunks) {
+            merged.set(chunk, offset);
+            offset += chunk.length;
+        }
+        const blob = new Blob([merged], { type: fileData.mime });
+        const url = URL.createObjectURL(blob);
+        let html = '';
+
+        if (fileData.mime.startsWith('image/')) {
+            html = `<img src="${url}" onclick="window.open('${url}','_blank')" />`;
+        } else if (fileData.mime.startsWith('video/')) {
+            html = `<video controls src="${url}" style="max-width:100%; max-height:200px; border-radius:10px;"></video>`;
+        } else if (fileData.mime.startsWith('audio/')) {
+            html = `<audio controls src="${url}" style="width:100%; max-width:200px;"></audio>`;
+        } else {
+            html = `<a href="${url}" download="${fileData.name}" class="file-link">📎 Скачать ${fileData.name}</a>`;
+        }
+
+        const sender = members.find(m => m.id === fileData.senderId);
+        const senderName = sender ? sender.nickname : 'Неизвестный';
+
+        const msgData = {
+            type: 'media',
+            sender: senderName,
+            senderId: fileData.senderId,
+            html: html,
+            mime: fileData.mime,
+            name: fileData.name,
+            isOwn: false
+        };
+        chatHistory.push(msgData);
+        saveHistory();
+        renderChatHistory();
+        delete fileChunks[fileId];
+    }
+
+    // ================================================================
+    //  ОТПРАВКА ФАЙЛА — МГНОВЕННОЕ ОТОБРАЖЕНИЕ У ОТПРАВИТЕЛЯ
+    // ================================================================
+    function sendFile(input, type) {
+        const file = input.files[0];
+        if (!file) return;
+        if (!conn || conn.open === false) {
+            alert('Нет соединения');
+            return;
+        }
+
+        const fileId = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        let offset = 0;
+        let index = 0;
+        const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+
+        // ============================================================
+        // 1. МГНОВЕННО ПОКАЗЫВАЕМ ГОТОВЫЙ ФАЙЛ У ОТПРАВИТЕЛЯ
+        // ============================================================
+        const blob = new Blob([file], { type: file.type });
+        const url = URL.createObjectURL(blob);
+        let html = '';
+        if (file.type.startsWith('image/')) {
+            html = `<img src="${url}" onclick="window.open('${url}','_blank')" />`;
+        } else if (file.type.startsWith('video/')) {
+            html = `<video controls src="${url}" style="max-width:100%; max-height:200px; border-radius:10px;"></video>`;
+        } else if (file.type.startsWith('audio/')) {
+            html = `<audio controls src="${url}" style="width:100%; max-width:200px;"></audio>`;
+        } else {
+            html = `<a href="${url}" download="${file.name}" class="file-link">📎 Скачать ${file.name}</a>`;
+        }
+
+        const ownMsgData = {
+            type: 'media',
+            sender: 'Вы',
+            senderId: peer.id,
+            html: html,
+            mime: file.type,
+            name: file.name,
+            isOwn: true
+        };
+        chatHistory.push(ownMsgData);
+        const ownMsgIndex = chatHistory.length - 1;
+        saveHistory();
+        renderChatHistory();
+
+        // ============================================================
+        // 2. ОТПРАВЛЯЕМ ФАЙЛ ЧАНКАМИ И ПОКАЗЫВАЕМ ПРОГРЕСС ПОД НИМ
+        // ============================================================
+        // Показываем прогресс у отправителя (под уже готовым файлом)
+        const progressMsg = {
+            type: 'media_progress',
+            fileId: fileId,
+            sender: 'Вы',
+            senderId: peer.id,
+            name: file.name,
+            mime: file.type,
+            progress: 0,
+            total: totalChunks,
+            isOwn: true,
+            size: file.size
+        };
+        // Вставляем прогресс после готового файла
+        chatHistory.splice(ownMsgIndex + 1, 0, progressMsg);
+        progressMessages[fileId] = ownMsgIndex + 1;
+        saveHistory();
+        renderChatHistory();
+
+        // Отправляем метаданные получателю
+        conn.send({
+            type: 'file_start',
+            fileId: fileId,
+            total: totalChunks,
+            name: file.name,
+            mime: file.type,
+            senderId: peer.id,
+            size: file.size
+        });
+
+        // Запускаем интервал для обновления прогресса
+        if (progressIntervals[fileId]) clearInterval(progressIntervals[fileId]);
+        progressIntervals[fileId] = setInterval(() => {
+            if (progressMessages[fileId] !== undefined) {
+                const idx = progressMessages[fileId];
+                if (chatHistory[idx] && chatHistory[idx].type === 'media_progress') {
+                    const currentPct = Math.round((offset / file.size) * 100);
+                    chatHistory[idx].progress = Math.min(currentPct, 100);
+                    saveHistory();
+                    renderChatHistory();
+                }
+            }
+        }, 300);
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const chunk = new Uint8Array(e.target.result);
+            try {
+                conn.send({
+                    type: 'file_chunk',
+                    fileId: fileId,
+                    index: index,
+                    data: Array.from(chunk)
+                });
+            } catch(err) {
+                console.error('Ошибка отправки чанка:', err);
+            }
+            index++;
+            offset += CHUNK_SIZE;
+            // Обновляем прогресс
+            let pct = Math.round((offset / file.size) * 100);
+            if (pct > 100) pct = 100;
+            if (progressMessages[fileId] !== undefined) {
+                const idx = progressMessages[fileId];
+                if (chatHistory[idx] && chatHistory[idx].type === 'media_progress') {
+                    chatHistory[idx].progress = pct;
+                    saveHistory();
+                    renderChatHistory();
+                }
+            }
+            if (offset < file.size) {
+                readNextChunk();
+            } else {
+                // Завершаем — удаляем прогресс
+                if (progressIntervals[fileId]) {
+                    clearInterval(progressIntervals[fileId]);
+                    delete progressIntervals[fileId];
+                }
+                const idx = progressMessages[fileId];
+                if (idx !== undefined && chatHistory[idx]) {
+                    chatHistory.splice(idx, 1);
+                }
+                delete progressMessages[fileId];
+                saveHistory();
+                renderChatHistory();
+            }
+        };
+
+        function readNextChunk() {
+            const slice = file.slice(offset, offset + CHUNK_SIZE);
+            reader.readAsArrayBuffer(slice);
+        }
+        readNextChunk();
+        input.value = '';
+    }
+
+    // ================================================================
+    //  ГОЛОСОВЫЕ (через sendFile)
+    // ================================================================
+    async function toggleRecording() {
+        const btn = document.getElementById('recordBtn');
+        if (isRecording) {
+            mediaRecorder.stop();
+            btn.classList.remove('recording');
+            btn.textContent = '🎤';
+            isRecording = false;
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+            mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(audioChunks, { type: 'audio/ogg' });
+                const file = new File([blob], 'voice.ogg', { type: 'audio/ogg' });
+                const fakeInput = { files: [file], value: '' };
+                sendFile(fakeInput, 'голосовое');
+                stream.getTracks().forEach(t => t.stop());
+            };
+            mediaRecorder.start();
+            isRecording = true;
+            btn.classList.add('recording');
+            btn.textContent = '⏹';
+        } catch (e) {
+            alert('Нет доступа к микрофону');
+        }
+    }
+
+    // ================================================================
+    //  ТЕКСТ
+    // ================================================================
+    function sendText() {
+        const input = document.getElementById('msgInput');
+        const text = input.value.trim();
+        if (!text) return;
+        if (!conn || conn.open === false) {
+            alert('Нет соединения.');
+            return;
+        }
+        conn.send({ type: 'text', content: text, senderId: peer.id });
+        addTextMessage(text, 'own');
+        input.value = '';
+    }
+
+    function addTextMessage(text, type) {
+        const msgData = {
+            type: 'text',
+            text: text,
+            sender: type === 'own' ? 'Вы' : '',
+            isOwn: type === 'own'
+        };
+        chatHistory.push(msgData);
+        saveHistory();
+        renderChatHistory();
+    }
+
+    function addSystemMessage(text) {
+        const msgData = { type: 'system', text: text };
+        chatHistory.push(msgData);
+        saveHistory();
+        renderChatHistory();
+    }
+
+    // ================================================================
+    //  ОТРИСОВКА ЧАТА
+    // ================================================================
+    function renderChatHistory() {
+        const chat = document.getElementById('chat');
+        if (chatHistory.length === 0) {
+            chat.innerHTML = '<div style="text-align:center;color:#5a5a6a;padding:30px 0;font-size:14px;">💬 Начните общение</div>';
+            return;
+        }
+        chat.innerHTML = chatHistory.map(msg => {
+            if (msg.type === 'system') {
+                return `<div class="system-msg">${msg.text}</div>`;
+            }
+            if (msg.type === 'text') {
+                const cls = msg.isOwn ? 'own' : 'other';
+                const sender = msg.isOwn ? 'Вы' : msg.sender;
+                return `<div class="msg ${cls}"><div class="sender">${sender}</div>${msg.text}</div>`;
+            }
+            if (msg.type === 'media_progress') {
+                const cls = msg.isOwn ? 'own' : 'other';
+                const icon = msg.mime.startsWith('audio/') ? '🎤' : (msg.mime.startsWith('image/') ? '🖼' : '📎');
+                const action = msg.isOwn ? 'Отправка' : 'Получение';
+                const sizeText = msg.size ? ` (${(msg.size / 1024 / 1024).toFixed(1)} МБ)` : '';
+                return `<div class="msg ${cls}">
+                    <div class="sender">${msg.sender}</div>
+                    <div>${icon} ${msg.name}${sizeText}</div>
+                    <div class="progress-text">⏳ ${action}: ${msg.progress}%</div>
+                </div>`;
+            }
+            if (msg.type === 'media') {
+                const cls = msg.isOwn ? 'own' : 'other';
+                const sender = msg.isOwn ? 'Вы' : msg.sender;
+                return `<div class="msg ${cls}"><div class="sender">${sender}</div>${msg.html}<div class="file-name">📎 ${msg.name}</div></div>`;
+            }
+            return '';
+        }).join('');
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    // ================================================================
+    //  ВСПОМОГАТЕЛЬНЫЕ
+    // ================================================================
+    function broadcastMembers() {
+        if (!conn || conn.open === false) return;
+        conn.send({ type: 'members', list: members });
+    }
+
+    function updateMembersList() {
+        const container = document.getElementById('membersList');
+        if (members.length === 0) {
+            container.innerHTML = '<span style="color:#5a5a6a;font-size:12px;">Нет подключённых</span>';
+            return;
+        }
+        container.innerHTML = members.map(m =>
+            `<span class="member-chip ${m.id === peer?.id ? 'me' : ''}">${m.nickname} ${m.id === peer?.id ? '(вы)' : ''}</span>`
+        ).join('');
+    }
+
+    function filterMembers() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const chips = document.querySelectorAll('.member-chip');
+        chips.forEach(chip => {
+            const text = chip.textContent.toLowerCase();
+            chip.style.display = text.includes(query) ? 'inline-block' : 'none';
+        });
+    }
+
+    function exitChat() {
+        if (!isInChat) return;
+        if (peer) { peer.destroy(); peer = null; }
+        conn = null;
+        channelReady = false;
+        isInChat = false;
+        members = [];
+        chatHistory = [];
+        fileChunks = {};
+        progressMessages = {};
+        for (const id in progressIntervals) {
+            clearInterval(progressIntervals[id]);
+        }
+        progressIntervals = {};
+        document.getElementById('chat').innerHTML = '';
+        document.getElementById('membersList').innerHTML = '<span style="color:#5a5a6a;font-size:12px;">Нет подключённых</span>';
+        document.getElementById('roomIdDisplay').textContent = '';
+        document.getElementById('codeDisplayArea').style.display = 'none';
+        status('⚪ Вы вышли из чата');
+        document.getElementById('entryModal').classList.remove('hidden');
+        document.getElementById('nicknameInput').value = '';
+        document.getElementById('roomCodeInput').value = '';
+        document.getElementById('joinInputArea').classList.add('hidden');
+        localStorage.removeItem(STORAGE_KEY + '_' + myNickname);
+    }
+
+    function copyRoomCode() {
+        if (!roomCode) return alert('Сначала создайте комнату');
+        navigator.clipboard.writeText(roomCode).then(() => alert('✅ Код скопирован: ' + roomCode))
+            .catch(() => {
+                const area = document.createElement('textarea');
+                area.value = roomCode;
+                document.body.appendChild(area);
+                area.select();
+                document.execCommand('copy');
+                document.body.removeChild(area);
+                alert('✅ Код скопирован: ' + roomCode);
+            });
+    }
+
+    function status(text) {
+        document.getElementById('statusText').textContent = '🔵 ' + text;
+    }
+
+    window.enterChat = enterChat;
+    window.joinByCode = joinByCode;
+    window.exitChat = exitChat;
+    window.copyRoomCode = copyRoomCode;
+    window.sendText = sendText;
+    window.sendFile = sendFile;
+    window.toggleRecording = toggleRecording;
+    window.filterMembers = filterMembers;
+    window.showJoinInput = showJoinInput;
+</script>
+</body>
+</html>
