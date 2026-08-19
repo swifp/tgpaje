@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Шутер с ботами</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body {
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+            font-family: Arial;
+        }
+        canvas {
+            background: #2d5a27;
+            display: block;
+            border: 2px solid #444;
+            border-radius: 8px;
+            touch-action: none;
+        }
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px black;
+            pointer-events: none;
+            z-index: 10;
+        }
+        #hp-bar {
+            background: #333;
+            width: 150px;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #555;
+        }
+        #hp-fill {
+            background: linear-gradient(90deg, #ff0040, #ff4444);
+            width: 100%;
+            height: 100%;
+            transition: width 0.2s;
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            pointer-events: none;
+            z-index: 20;
+        }
+        #joystick-area {
+            width: 120px;
+            height: 120px;
+            border-radius: 60px;
+            background: rgba(255,255,255,0.15);
+            border: 3px solid rgba(255,255,255,0.3);
+            position: relative;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        #joystick-knob {
+            width: 50px;
+            height: 50px;
+            border-radius: 25px;
+            background: rgba(255,255,255,0.5);
+            position: absolute;
+            top: 35px;
+            left: 35px;
+            pointer-events: none;
+            transition: none;
+        }
+        #fire-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 40px;
+            background: radial-gradient(circle, #ff3333, #cc0000);
+            border: 4px solid #ff6666;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            pointer-events: auto;
+            touch-action: none;
+            box-shadow: 0 0 30px rgba(255,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+        #fire-btn:active {
+            transform: scale(0.9);
+        }
+        #shop-btn {
+            position: absolute;
+            bottom: 130px;
+            right: 20px;
+            background: rgba(255,215,0,0.9);
+            border: 2px solid gold;
+            color: #333;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 14px;
+            pointer-events: auto;
+            touch-action: none;
+            z-index: 30;
+            cursor: pointer;
+        }
+        #shop-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.92);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid gold;
+            color: white;
+            z-index: 50;
+            display: none;
+            min-width: 280px;
+            text-align: center;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        #shop-panel h2 { color: gold; margin-bottom: 15px; }
+        .shop-item {
+            background: #2a2a3e;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #555;
+        }
+        .shop-item button {
+            background: #ffd700;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .shop-item button:disabled {
+            background: #666;
+            color: #999;
+        }
+        #close-shop {
+            background: #ff4444;
+            border: none;
+            color: white;
+            padding: 10px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        #level-display {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffd700;
+            font-size: 22px;
+            font-weight: bold;
+            text-shadow: 2px 2px 5px black;
+            z-index: 10;
+            pointer-events: none;
+        }
+        #msg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ffd700;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 3px 3px 10px black;
+            z-index: 40;
+            display: none;
+            text-align: center;
+            background: rgba(0,0,0,0.7);
+            padding: 30px 50px;
+            border-radius: 20px;
+            border: 3px solid gold;
+            pointer-events: none;
+        }
+        @media (max-width: 600px) {
+            #hp-bar { width: 100px; }
+            #joystick-area { width: 90px; height: 90px; }
+            #joystick-knob { width: 38px; height: 38px; top: 26px; left: 26px; }
+            #fire-btn { width: 65px; height: 65px; font-size: 14px; }
+            #shop-btn { padding: 6px 12px; font-size: 12px; bottom: 110px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="ui">
+    <div>
+        <div>❤️ HP</div>
+        <div id="hp-bar"><div id="hp-fill"></div></div>
+    </div>
+    <div id="score-display">🎯 Убито: 0</div>
+</div>
+<div id="level-display">Уровень 1</div>
+
+<div id="msg"></div>
+
+<div id="shop-panel">
+    <h2>🏪 МАГАЗИН</h2>
+    <div id="shop-items"></div>
+    <button id="close-shop">Закрыть</button>
+</div>
+
+<button id="shop-btn">🏪 Магазин</button>
+
+<div id="controls">
+    <div id="joystick-area">
+        <div id="joystick-knob"></div>
+    </div>
+    <div id="fire-btn">🔫</div>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+// ============================================
+//          ПОЛНАЯ ИГРА
+// ============================================
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = 800, H = 600;
+canvas.width = W;
+canvas.height = H;
+
+// ------ ПЕРЕМЕННЫЕ ИГРЫ ------
+let player = { x: 400, y: 300, r: 15, hp: 100, maxHp: 100, speed: 3, angle: 0 };
+let bullets = [];
+let enemyBullets = [];
+let enemies = [];
+let score = 0;
+let level = 1;
+let gameOver = false;
+let victory = false;
+let keys = {};
+let shopOpen = false;
+
+// Оружие
+let weapons = [
+    { name: 'Пистолет', damage: 10, fireRate: 200, speed: 8, spread: 0.05, cost: 0, equipped: true },
+    { name: 'Автомат', damage: 8, fireRate: 80, speed: 10, spread: 0.15, cost: 50, equipped: false },
+    { name: 'Дробовик', damage: 6, fireRate: 400, speed: 7, spread: 0.4, cost: 100, equipped: false, pellets: 5 },
+    { name: 'Снайперка', damage: 40, fireRate: 600, speed: 20, spread: 0.01, cost: 150, equipped: false }
+];
+let currentWeapon = 0;
+let lastFireTime = 0;
+let coins = 0;
+
+// Здания (препятствия)
+let buildings = [];
+
+// Джойстик
+let joystick = { active: false, dx: 0, dy: 0, touchId: null };
+let fireTouchId = null;
+let joystickArea = document.getElementById('joystick-area');
+let joystickKnob = document.getElementById('joystick-knob');
+let fireBtn = document.getElementById('fire-btn');
+
+// ------ ГЕНЕРАЦИЯ КАРТЫ ------
+function generateBuildings() {
+    buildings = [];
+    const bList = [
+        { x: 80, y: 80, w: 80, h: 60 },
+        { x: 200, y: 50, w: 50, h: 100 },
+        { x: 350, y: 70, w: 100, h: 50 },
+        { x: 550, y: 40, w: 60, h: 90 },
+        { x: 680, y: 80, w: 80, h: 60 },
+        { x: 50, y: 200, w: 70, h: 80 },
+        { x: 150, y: 250, w: 90, h: 50 },
+        { x: 600, y: 180, w: 70, h: 100 },
+        { x: 700, y: 250, w: 60, h: 60 },
+        { x: 50, y: 400, w: 80, h: 70 },
+        { x: 200, y: 430, w: 60, h: 80 },
+        { x: 350, y: 380, w: 100, h: 60 },
+        { x: 520, y: 400, w: 80, h: 70 },
+        { x: 660, y: 420, w: 90, h: 60 },
+        { x: 100, y: 520, w: 70, h: 50 },
+        { x: 300, y: 510, w: 80, h: 60 },
+        { x: 500, y: 520, w: 60, h: 50 },
+        { x: 680, y: 510, w: 80, h: 60 }
+    ];
+    bList.forEach(b => {
+        buildings.push({ x: b.x, y: b.y, w: b.w, h: b.h });
+    });
+}
+
+// ------ ПРОВЕРКА СТОЛКНОВЕНИЙ ------
+function rectCircleCollide(rx, ry, rw, rh, cx, cy, cr) {
+    let nearX = Math.max(rx, Math.min(cx, rx + rw));
+    let nearY = Math.max(ry, Math.min(cy, ry + rh));
+    let dx = cx - nearX;
+    let dy = cy - nearY;
+    return (dx * dx + dy * dy) < (cr * cr);
+}
+
+function isInsideBuilding(x, y, r) {
+    for (let b of buildings) {
+        if (rectCircleCollide(b.x, b.y, b.w, b.h, x, y, r)) return true;
+    }
+    return false;
+}
+
+function isInsideBuildingLine(x1, y1, x2, y2) {
+    // Проверка нескольких точек на линии
+    for (let t = 0; t <= 1; t += 0.05) {
+        let x = x1 + (x2 - x1) * t;
+        let y = y1 + (y2 - y1) * t;
+        if (isInsideBuilding(x, y, 5)) return true;
+    }
+    return false;
+}
+
+// ------ СПАВН ВРАГОВ ------
+function spawnEnemies(count) {
+    enemies = [];
+    for (let i = 0; i < count; i++) {
+        let x, y, attempts = 0;
+        do {
+            x = 50 + Math.random() * (W - 100);
+            y = 50 + Math.random() * (H - 100);
+            attempts++;
+        } while ((isInsideBuilding(x, y, 18) || dist(x, y, player.x, player.y) < 150) && attempts < 100);
+        
+        let speed = 0.8 + level * 0.15;
+        let accuracy = 0.4 + level * 0.06;
+        enemies.push({
+            x, y, r: 14,
+            hp: 20 + level * 5,
+            maxHp: 20 + level * 5,
+            speed: Math.min(speed, 2.5),
+            accuracy: Math.min(accuracy, 0.9),
+            fireRate: Math.max(500 - level * 20, 150),
+            lastFire: 0,
+            angle: 0,
+            color: `hsl(${Math.random() * 30 + 340}, 80%, 50%)`
+        });
+    }
+}
+
+function dist(x1, y1, x2, y2) {
+    return Math.hypot(x2 - x1, y2 - y1);
+}
+
+// ------ ВЫСТРЕЛ ИГРОКА ------
+function playerShoot() {
+    if (gameOver) return;
+    let now = Date.now();
+    let w = weapons[currentWeapon];
+    if (now - lastFireTime < w.fireRate) return;
+    lastFireTime = now;
+
+    let pellets = w.pellets || 1;
+    for (let i = 0; i < pellets; i++) {
+        let angle = player.angle + (Math.random() - 0.5) * w.spread * 2;
+        let bx = player.x + Math.cos(angle) * 25;
+        let by = player.y + Math.sin(angle) * 25;
+        bullets.push({
+            x: bx, y: by,
+            vx: Math.cos(angle) * w.speed,
+            vy: Math.sin(angle) * w.speed,
+            damage: w.damage,
+            life: 120,
+            r: 4
+        });
+    }
+}
+
+// ------ ВЫСТРЕЛ ВРАГА ------
+function enemyShoot(enemy) {
+    let now = Date.now();
+    if (now - enemy.lastFire < enemy.fireRate) return;
+    enemy.lastFire = now;
+
+    let angle = Math.atan2(player.y - enemy.y, player.x - enemy.x);
+    angle += (Math.random() - 0.5) * (1 - enemy.accuracy) * 1.5;
+    let speed = 3 + level * 0.2;
+    enemyBullets.push({
+        x: enemy.x, y: enemy.y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        damage: 8 + level * 2,
+        life: 100,
+        r: 5
+    });
+}
+
+// ------ УРОВЕНЬ ------
+function nextLevel() {
+    level++;
+    score = 0;
+    document.getElementById('level-display').textContent = `Уровень ${level}`;
+    player.hp = player.maxHp;
+    player.x = 400; player.y = 300;
+    enemies = [];
+    bullets = [];
+    enemyBullets = [];
+    spawnEnemies(Math.min(10 + level * 2, 25));
+    showMessage(`УРОВЕНЬ ${level}!`, 2000);
+}
+
+function showMessage(text, time = 2000) {
+    let msg = document.getElementById('msg');
+    msg.textContent = text;
+    msg.style.display = 'block';
+    setTimeout(() => { msg.style.display = 'none'; }, time);
+}
+
+// ------ UPDATE ------
+function update() {
+    if (gameOver) return;
+
+    // Движение игрока
+    let dx = 0, dy = 0;
+    if (joystick.active) {
+        dx = joystick.dx;
+        dy = joystick.dy;
+    }
+    // Клавиатура (для ПК)
+    if (keys['w'] || keys['ArrowUp']) dy = -1;
+    if (keys['s'] || keys['ArrowDown']) dy = 1;
+    if (keys['a'] || keys['ArrowLeft']) dx = -1;
+    if (keys['d'] || keys['ArrowRight']) dx = 1;
+
+    if (dx !== 0 || dy !== 0) {
+        let len = Math.hypot(dx, dy);
+        dx /= len;
+        dy /= len;
+        let newX = player.x + dx * player.speed;
+        let newY = player.y + dy * player.speed;
+        if (!isInsideBuilding(newX, player.y, player.r)) player.x = newX;
+        if (!isInsideBuilding(player.x, newY, player.r)) player.y = newY;
+        player.angle = Math.atan2(dy, dx);
+    }
+
+    // Обновление пуль игрока
+    for (let i = bullets.length - 1; i >= 0; i--) {
+        let b = bullets[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.life--;
+        if (b.x < 0 || b.x > W || b.y < 0 || b.y > H || b.life <= 0 || isInsideBuilding(b.x, b.y, b.r)) {
+            bullets.splice(i, 1);
+            continue;
+        }
+        // Попадание во врагов
+        let hit = false;
+        for (let j = enemies.length - 1; j >= 0; j--) {
+            let e = enemies[j];
+            if (dist(b.x, b.y, e.x, e.y) < e.r + b.r) {
+                e.hp -= b.damage;
+                if (e.hp <= 0) {
+                    coins += 10 + level * 5;
+                    enemies.splice(j, 1);
+                    score++;
+                    document.getElementById('score-display').textContent = `🎯 Убито: ${score}`;
+                    // Проверка победы
+                    if (enemies.length === 0) {
+                        setTimeout(() => {
+                            if (!gameOver) nextLevel();
+                        }, 800);
+                        showMessage('🎉 ВСЕ УБИТЫ!', 1500);
+                    }
+                }
+                bullets.splice(i, 1);
+                hit = true;
+                break;
+            }
+        }
+        if (hit) continue;
+    }
+
+    // Обновление пуль врагов
+    for (let i = enemyBullets.length - 1; i >= 0; i--) {
+        let b = enemyBullets[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.life--;
+        if (b.x < 0 || b.x > W || b.y < 0 || b.y > H || b.life <= 0 || isInsideBuilding(b.x, b.y, b.r)) {
+            enemyBullets.splice(i, 1);
+            continue;
+        }
+        // Попадание в игрока
+        if (dist(b.x, b.y, player.x, player.y) < player.r + b.r) {
+            player.hp -= b.damage;
+            enemyBullets.splice(i, 1);
+            updateHP();
+            if (player.hp <= 0) {
+                player.hp = 0;
+                gameOver = true;
+                showMessage('💀 ТЫ УМЕР! Нажми F5 чтобы начать заново', 999999);
+                updateHP();
+            }
+        }
+    }
+
+    // Враги двигаются и стреляют
+    for (let e of enemies) {
+        let angle = Math.atan2(player.y - e.y, player.x - e.x);
+        let distToPlayer = dist(e.x, e.y, player.x, player.y);
+        if (distToPlayer > 60) {
+            let moveX = Math.cos(angle) * e.speed;
+            let moveY = Math.sin(angle) * e.speed;
+            let newX = e.x + moveX;
+            let newY = e.y + moveY;
+            if (!isInsideBuilding(newX, e.y, e.r) && newX > 10 && newX < W - 10) e.x = newX;
+            if (!isInsideBuilding(e.x, newY, e.r) && newY > 10 && newY < H - 10) e.y = newY;
+        }
+        e.angle = angle;
+        if (distToPlayer < 500) {
+            enemyShoot(e);
+        }
+    }
+}
+
+// ------ ОТРИСОВКА ------
+function draw() {
+    ctx.clearRect(0, 0, W, H);
+    
+    // Трава (клетки)
+    for (let x = 0; x < W; x += 40) {
+        for (let y = 0; y < H; y += 40) {
+            ctx.fillStyle = ((Math.floor(x/40)+Math.floor(y/40))%2===0) ? '#3a7a33' : '#4a8a43';
+            ctx.fillRect(x, y, 40, 40);
+        }
+    }
+
+    // Здания
+    for (let b of buildings) {
+        ctx.fillStyle = '#6b4c3b';
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = '#4a3328';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+        // Окна
+        ctx.fillStyle = '#8ac4ff';
+        for (let wx = b.x + 10; wx < b.x + b.w - 10; wx += 20) {
+            for (let wy = b.y + 10; wy < b.y + b.h - 10; wy += 20) {
+                ctx.fillRect(wx, wy, 8, 8);
+            }
+        }
+    }
+
+    // Пули игрока
+    for (let b of bullets) {
+        ctx.fillStyle = '#ffff00';
+        ctx.shadowColor = '#ffff00';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
+
+    // Пули врагов
+    for (let b of enemyBullets) {
+        ctx.fillStyle = '#ff3333';
+        ctx.shadowColor = '#ff0000';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
+
+    // Враги
+    for (let e of enemies) {
+        // Тело
+        ctx.fillStyle = e.color || '#ff2244';
+        ctx.shadowColor = '#ff0000';
+        ctx.shadowBlur = 15;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI*2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // HP врага
+        let hpPct = e.hp / e.maxHp;
+        ctx.fillStyle = '#333';
+        ctx.fillRect(e.x - 20, e.y - e.r - 10, 40, 5);
+        ctx.fillStyle = hpPct > 0.5 ? '#4f4' : '#f44';
+        ctx.fillRect(e.x - 20, e.y - e.r - 10, 40 * hpPct, 5);
+        // Глаза (направление)
+        ctx.fillStyle = 'white';
+        ctx.beginPath();
+        ctx.arc(e.x + Math.cos(e.angle)*6 - 4, e.y + Math.sin(e.angle)*6 - 3, 4, 0, Math.PI*2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(e.x + Math.cos(e.angle)*6 + 4, e.y + Math.sin(e.angle)*6 + 3, 4, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#222';
+        ctx.beginPath();
+        ctx.arc(e.x + Math.cos(e.angle)*8 - 4, e.y + Math.sin(e.angle)*8 - 3, 2, 0, Math.PI*2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(e.x + Math.cos(e.angle)*8 + 4, e.y + Math.sin(e.angle)*8 + 3, 2, 0, Math.PI*2);
+        ctx.fill();
+    }
+
+    // Игрок
+    ctx.shadowColor = '#44aaff';
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = '#4488ff';
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.r, 0, Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    // Ствол
+    ctx.strokeStyle = '#ffdd44';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(player.x, player.y);
+    ctx.lineTo(player.x + Math.cos(player.angle) * 25, player.y + Math.sin(player.angle) * 25);
+    ctx.stroke();
+    // Глаза
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(player.x + Math.cos(player.angle)*7 - 4, player.y + Math.sin(player.angle)*7 - 4, 5, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(player.x + Math.cos(player.angle)*7 + 4, player.y + Math.sin(player.angle)*7 + 4, 5, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#222';
+    ctx.beginPath();
+    ctx.arc(player.x + Math.cos(player.angle)*9 - 4, player.y + Math.sin(player.angle)*9 - 4, 2.5, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(player.x + Math.cos(player.angle)*9 + 4, player.y + Math.sin(player.angle)*9 + 4, 2.5, 0, Math.PI*2);
+    ctx.fill();
+
+    // Оружие текущее
+    ctx.fillStyle = 'white';
+    ctx.font = '12px Arial';
+    ctx.fillText(`🔫 ${weapons[currentWeapon].name}`, 10, 80);
+    ctx.fillText(`🪙 ${coins} монет`, 10, 100);
+}
+
+function updateHP() {
+    let pct = Math.max(0, (player.hp / player.maxHp) * 100);
+    document.getElementById('hp-fill').style.width = pct + '%';
+}
+
+// ------ МАГАЗИН ------
+function openShop() {
+    shopOpen = !shopOpen;
+    document.getElementById('shop-panel').style.display = shopOpen ? 'block' : 'none';
+    if (shopOpen) renderShop();
+}
+
+function renderShop() {
+    let container = document.getElementById('shop-items');
+    container.innerHTML = '';
+    weapons.forEach((w, i) => {
+        let div = document.createElement('div');
+        div.className = 'shop-item';
+        let equipped = w.equipped ? ' ✅' : '';
+        let text = `${w.name} | Урон:${w.damage} | ${w.cost}🪙${equipped}`;
+        div.innerHTML = `<span>${text}</span>`;
+        let btn = document.createElement('button');
+        if (w.equipped) {
+            btn.textContent = 'В экипировке';
+            btn.disabled = true;
+        } else if (coins >= w.cost) {
+            btn.textContent = 'Купить';
+            btn.onclick = () => {
+                if (coins >= w.cost) {
+                    coins -= w.cost;
+                    // Снимаем экипировку со всех
+                    weapons.forEach(ww => ww.equipped = false);
+                    w.equipped = true;
+                    currentWeapon = i;
+                    renderShop();
+                    updateUI();
+                }
+            };
+        } else {
+            btn.textContent = 'Не хватает';
+            btn.disabled = true;
+        }
+        div.appendChild(btn);
+        container.appendChild(div);
+    });
+}
+
+function updateUI() {
+    document.getElementById('score-display').textContent = `🎯 Убито: ${score}`;
+    updateHP();
+}
+
+// ------ ДЖОЙСТИК (Touch) ------
+let joystickTouchId = null;
+let joystickCenterX = 0, joystickCenterY = 0;
+
+joystickArea.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    let touch = e.changedTouches[0];
+    joystickTouchId = touch.identifier;
+    let rect = joystickArea.getBoundingClientRect();
+    joystickCenterX = rect.left + rect.width/2;
+    joystickCenterY = rect.top + rect.height/2;
+    updateJoystick(touch.clientX, touch.clientY);
+});
+
+joystickArea.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    for (let touch of e.changedTouches) {
+        if (touch.identifier === joystickTouchId) {
+            updateJoystick(touch.clientX, touch.clientY);
+        }
+    }
+});
+
+joystickArea.addEventListener('touchend', (e) => {
+    for (let touch of e.changedTouches) {
+        if (touch.identifier === joystickTouchId) {
+            joystickTouchId = null;
+            joystick.active = false;
+            joystick.dx = 0; joystick.dy = 0;
+            joystickKnob.style.top = '35px';
+            joystickKnob.style.left = '35px';
+        }
+    }
+});
+
+function updateJoystick(tx, ty) {
+    let rect = joystickArea.getBoundingClientRect();
+    let cx = rect.left + rect.width/2;
+    let cy = rect.top + rect.height/2;
+    let dx = tx - cx;
+    let dy = ty - cy;
+    let dist2 = Math.hypot(dx, dy);
+    let maxDist = rect.width/2 - 10;
+    if (dist2 > maxDist) {
+        dx = dx / dist2 * maxDist;
+        dy = dy / dist2 * maxDist;
+        dist2 = maxDist;
+    }
+    joystick.active = dist2 > 5;
+    if (joystick.active) {
+        joystick.dx = dx / maxDist;
+        joystick.dy = dy / maxDist;
+    } else {
+        joystick.dx = 0; joystick.dy = 0;
+    }
+    joystickKnob.style.left = (35 + dx) + 'px';
+    joystickKnob.style.top = (35 + dy) + 'px';
+}
+
+// ------ КНОПКА СТРЕЛЬБЫ ------
+fireBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    playerShoot();
+    fireTouchId = e.changedTouches[0].identifier;
+});
+
+fireBtn.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+});
+
+fireBtn.addEventListener('touchend', (e) => {
+    fireTouchId = null;
+});
+
+// ------ КЛАВИАТУРА (ПК) ------
+document.addEventListener('keydown', (e) => {
+    keys[e.key.toLowerCase()] = true;
+    if (e.key === ' ' || e.key === 'Space') {
+        e.preventDefault();
+        playerShoot();
+    }
+    if (e.key === 'e' || e.key === 'E') {
+        openShop();
+    }
+});
+
+document.addEventListener('keyup', (e) => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+// ------ МЫШЬ (ПК) ------
+canvas.addEventListener('click', (e) => {
+    let rect = canvas.getBoundingClientRect();
+    let mx = (e.clientX - rect.left) * (W / rect.width);
+    let my = (e.clientY - rect.top) * (H / rect.height);
+    player.angle = Math.atan2(my - player.y, mx - player.x);
+    playerShoot();
+});
+
+canvas.addEventListener('mousemove', (e) => {
+    let rect = canvas.getBoundingClientRect();
+    let mx = (e.clientX - rect.left) * (W / rect.width);
+    let my = (e.clientY - rect.top) * (H / rect.height);
+    player.angle = Math.atan2(my - player.y, mx - player.x);
+});
+
+// ------ КНОПКИ UI ------
+document.getElementById('shop-btn').addEventListener('click', openShop);
+document.getElementById('close-shop').addEventListener('click', openShop);
+
+// ------ ИНИЦИАЛИЗАЦИЯ ------
+generateBuildings();
+spawnEnemies(10);
+updateHP();
+updateUI();
+
+// ------ ИГРОВОЙ ЦИКЛ ------
+function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+
+// Адаптация размера
+function resizeCanvas() {
+    let maxW = window.innerWidth - 20;
+    let maxH = window.innerHeight - 20;
+    let ratio = W / H;
+    let w = maxW;
+    let h = w / ratio;
+    if (h > maxH) { h = maxH; w = h * ratio; }
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+console.log('🎮 Игра запущена! Управление: джойстик + кнопка стрельбы');
+console.log('🏪 Магазин открывается кнопкой или клавишей E');
+</script>
+</body>
+</html>
